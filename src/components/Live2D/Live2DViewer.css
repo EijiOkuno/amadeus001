@@ -1,0 +1,13 @@
+/* 外側: 画面上に見せる窓（下半身は隠す） */
+.live2d-stage {
+    width: 720px;
+    height: 680px;
+    overflow: hidden;   /* ← ここで下を切る */
+    position: relative;
+  }
+  
+  /* 内側: Pixi の canvas を載せる */
+  .live2d-canvas {
+    width: 720px;
+    height: 900px;      /* stage より高い → 下がはみ出して切れる */
+  }

@@ -1,0 +1,61 @@
+import { useEffect, useRef } from "react";
+import * as PIXI from 'pixi.js'
+import { Application } from "pixi.js";
+import { Live2DModel  } from "pixi-live2d-display/cubism4";
+import './Live2DViewer.css'
+
+const MODEL_PATH = '/live2d/epsilon_free/runtime/Epsilon_free.model3.json';
+
+Live2DModel.registerTicker(PIXI.Ticker);
+
+export function Live2DViewer() {
+    const containerRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (!containerRef.current) return;
+
+        let app: Application | null = null;
+        let destroyed = false;
+
+        const init = async () => {
+            try {
+                app = new Application({
+                    width: 720,
+                    height: 900,
+                    backgroundAlpha: 0,
+                    antialias: true,
+                    autoDensity: true,
+                    resolution: window.devicePixelRatio || 1,
+                });
+    
+                if (destroyed || !containerRef.current) return;
+    
+                containerRef.current.appendChild(app.view as HTMLCanvasElement)
+    
+                const model = await Live2DModel.from(MODEL_PATH)
+                if (destroyed || !app) return;
+    
+                model.anchor.set(0.5, 0.65);
+                model.position.set(360, 450);
+                model.scale.set(0.38);
+    
+                app.stage.addChild(model);
+            } catch (error) {
+                console.error('Live2D init failed:', error)
+            }
+        }
+
+        void init();
+
+        return () => {
+            destroyed = true;
+            app?.destroy(true, { children: true });
+        }
+    }, []);
+
+    return (
+        <div className="live2d-stage">
+            <div ref={containerRef} className="live2d-canvas" />
+        </div>
+    )
+}

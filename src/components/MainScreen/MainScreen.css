@@ -1,0 +1,25 @@
+.main-screen {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background: #020810 url('/images/chat/background.png') center / cover no-repeat;
+}
+  
+/* Live2D を中央上部に */
+.main-screen .live2d-stage {
+    position: absolute;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1;
+}
+  
+/* チャットを下部に */
+.main-screen .chat-overlay {
+    position: absolute;
+    left: 80px;
+    right: 80px;
+    bottom: 88px;
+    z-index: 2;
+}

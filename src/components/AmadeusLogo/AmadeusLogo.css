@@ -1,0 +1,13 @@
+.amadeus-logo {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #000;
+    overflow: hidden;
+  }
+  
+  .amadeus-logo__video {
+    width: 100vw;
+    height: 100dvh;
+    object-fit: cover;
+  }
