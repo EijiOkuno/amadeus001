@@ -25,3 +25,13 @@ dist-ssr
 
 .env
 .dev.vars
+
+# TypeScript build cache
+*.tsbuildinfo
+
+# Cloudflare Wrangler local cache
+.wrangler
+
+# Windows system files
+desktop.ini
+Thumbs.db
