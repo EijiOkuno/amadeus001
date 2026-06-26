@@ -23,19 +23,11 @@ function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-function renderLogLine(line: LogEntry, i: number, mobile = false) {
+function renderLogLine(line: LogEntry, i: number) {
   if (line.kind === 'spacer') {
     return <div key={i} className="boot-screen__log-spacer" aria-hidden="true" />
   }
   if (line.kind === 'ross') {
-    if (mobile) {
-      return (
-        <div key={i} className="boot-screen__log-line">
-          {line.label}
-          {line.showOk ? ' [ OK ]' : ''}
-        </div>
-      )
-    }
     return (
       <div key={i} className="boot-screen__ross-line">
         <span className="boot-screen__ross-label">{line.label}</span>
@@ -212,7 +204,7 @@ export function BootScreen({ onStart, onComplete }: Props) {
         )}
         {started && (
           <div className="boot-screen__log boot-screen__log--mobile">
-            {lines.map((line, i) => renderLogLine(line, i, true))}
+            {lines.map((line, i) => renderLogLine(line, i))}
           </div>
         )}
       </div>
@@ -232,7 +224,7 @@ export function BootScreen({ onStart, onComplete }: Props) {
 
         {started && (
           <div className="boot-screen__log">
-            {lines.map((line, i) => renderLogLine(line, i, false))}
+            {lines.map((line, i) => renderLogLine(line, i))}
           </div>
         )}
 
