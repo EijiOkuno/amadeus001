@@ -4,6 +4,8 @@ import { sendChatMessage } from '../../services/gemini'
 import { speakText, stopSpeech } from '../../services/elevenlabs'
 import { animateDialogue } from '../../utils/dialogueAnimation'
 import { startLipSync } from '../../hooks/useLipSync'
+import { setExpression } from '../../hooks/useExpression'
+import { detectEmotionFromText } from '../../types/emotion'
 import './Chat.css'
 
 export function Chat() {
@@ -26,6 +28,9 @@ export function Chat() {
     try {
       const reply = await sendChatMessage(text)
       addMessage('assistant', reply)
+
+      const emotion = detectEmotionFromText(reply)
+      await setExpression(emotion)
 
       let typewriterPromise: Promise<void> = Promise.resolve()
 
@@ -51,6 +56,7 @@ export function Chat() {
     } catch {
       addMessage('assistant', 'エラーが発生しました。')
       setDialogueText('エラーが発生しました。')
+      await setExpression('neutral')
     } finally {
       setLoading(false)
     }
