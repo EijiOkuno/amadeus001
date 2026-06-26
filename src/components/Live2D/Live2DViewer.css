@@ -1,13 +1,13 @@
-/* 外側: 画面上に見せる窓（下半身は隠す） */
+/* 外側: 頭〜上腕が見える窓 */
 .live2d-stage {
     width: 720px;
-    height: 680px;
-    overflow: hidden;   /* ← ここで下を切る */
+    height: 600px;
+    overflow: hidden;
     position: relative;
   }
   
   /* 内側: Pixi の canvas を載せる */
   .live2d-canvas {
     width: 720px;
-    height: 900px;      /* stage より高い → 下がはみ出して切れる */
+    height: 900px;
   }

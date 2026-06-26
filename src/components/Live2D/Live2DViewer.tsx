@@ -29,6 +29,7 @@ export function Live2DViewer() {
                     antialias: true,
                     autoDensity: true,
                     resolution: window.devicePixelRatio || 1,
+                    sharedTicker: true,
                 });
     
                 if (destroyed || !containerRef.current) return;
@@ -38,13 +39,14 @@ export function Live2DViewer() {
                 const model = await Live2DModel.from(MODEL_PATH)
                 if (destroyed || !app) return;
     
-                model.anchor.set(0.5, 0.65);
-                model.position.set(360, 450);
-                model.scale.set(0.38);
+                model.anchor.set(0.5, 0.58);
+                model.position.set(360, 500);
+                model.scale.set(0.44);
     
                 app.stage.addChild(model);
                 useLive2DStore.getState().setModel(model)
                 patchModelUpdate(model)
+                model.autoUpdate = true
                 await setExpression('neutral')
             } catch (error) {
                 console.error('Live2D init failed:', error)
