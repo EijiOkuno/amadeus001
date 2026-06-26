@@ -1,3 +1,4 @@
+import { unlockAudio } from './services/elevenlabs'
 import './App.css'
 import { BootScreen } from './components/BootScreen/BootScreen'
 import { AmadeusLogo } from './components/AmadeusLogo/AmadeusLogo'
@@ -14,7 +15,10 @@ function App() {
     <div className="app">
       {phase === 'boot' && (
         <BootScreen
-          onStart={() => setSoundUnlocked(true)}
+          onStart={() => {
+            setSoundUnlocked(true)
+            void unlockAudio()
+          }}
           onComplete={() => setPhase('logo')}
         />
       )}
