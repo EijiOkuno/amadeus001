@@ -1,3 +1,11 @@
+import { charSpeechWeight } from './speechTimeline'
+
+function buildWeightPrefix(text: string): { weights: number[]; total: number } {
+  const weights = [...text].map(charSpeechWeight)
+  const total = weights.reduce((sum, w) => sum + w, 0)
+  return { weights, total }
+}
+
 export function animateDialogue(
   fullText: string,
   durationMs: number,
@@ -10,6 +18,7 @@ export function animateDialogue(
       return
     }
 
+    const { weights, total } = buildWeightPrefix(fullText)
     const start = performance.now()
     let frameId = 0
 
@@ -25,7 +34,21 @@ export function animateDialogue(
 
       const elapsed = performance.now() - start
       const progress = Math.min(elapsed / durationMs, 1)
-      const charCount = Math.floor(fullText.length * progress)
+      const targetWeight = total * progress
+
+      let cumulative = 0
+      let charCount = 0
+      for (let i = 0; i < weights.length; i++) {
+        cumulative += weights[i]
+        if (cumulative >= targetWeight) {
+          charCount = i + 1
+          break
+        }
+      }
+      if (progress >= 1) {
+        charCount = fullText.length
+      }
+
       onUpdate(fullText.slice(0, charCount))
 
       if (progress < 1) {
