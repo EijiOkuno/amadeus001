@@ -5,6 +5,7 @@ import { Live2DModel  } from "pixi-live2d-display/cubism4";
 import './Live2DViewer.css'
 import { useLive2DStore } from '../../stores/live2dStore'
 import { patchModelUpdate } from '../../hooks/useLipSync'
+import { setExpression } from '../../hooks/useExpression'
 
 const MODEL_PATH = '/live2d/epsilon_free/runtime/Epsilon_free.model3.json';
 
@@ -44,6 +45,7 @@ export function Live2DViewer() {
                 app.stage.addChild(model);
                 useLive2DStore.getState().setModel(model)
                 patchModelUpdate(model)
+                await setExpression('neutral')
             } catch (error) {
                 console.error('Live2D init failed:', error)
             }
