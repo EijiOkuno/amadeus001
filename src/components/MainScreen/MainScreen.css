@@ -6,12 +6,14 @@
     background: #020810 url('/images/chat/background.png') center / cover no-repeat;
 }
   
-/* Live2D を中央上部に */
+/* Live2D: 上腕が画面下端に来るフルハイト配置 */
 .main-screen .live2d-stage {
     position: absolute;
-    top: 80px;
+    top: 0;
     left: 50%;
     transform: translateX(-50%);
+    width: min(960px, 58vw);
+    height: 100vh;
     z-index: 1;
 }
   

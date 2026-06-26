@@ -1,13 +1,17 @@
-/* 外側: 頭〜上腕が見える窓 */
 .live2d-stage {
-    width: 720px;
-    height: 600px;
-    overflow: hidden;
-    position: relative;
-  }
-  
-  /* 内側: Pixi の canvas を載せる */
-  .live2d-canvas {
-    width: 720px;
-    height: 900px;
-  }
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.live2d-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.live2d-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
