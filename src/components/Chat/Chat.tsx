@@ -5,7 +5,6 @@ import { speakText, stopSpeech } from '../../services/elevenlabs'
 import { animateDialogue } from '../../utils/dialogueAnimation'
 import { startLipSync } from '../../hooks/useLipSync'
 import { setExpression } from '../../hooks/useExpression'
-import { detectEmotionFromText } from '../../types/emotion'
 import './Chat.css'
 
 export function Chat() {
@@ -26,21 +25,19 @@ export function Chat() {
     setLoading(true)
 
     try {
-      const reply = await sendChatMessage(text)
-      addMessage('assistant', reply)
-
-      const emotion = detectEmotionFromText(reply)
+      const { text: replyText, emotion } = await sendChatMessage(text)
+      addMessage('assistant', replyText)
       await setExpression(emotion)
 
       let typewriterPromise: Promise<void> = Promise.resolve()
 
       try {
-        await speakText(reply, {
+        await speakText(replyText, {
           onStart: (durationSec, analyser) => {
             startLipSync(analyser)
             animAbortRef.current = new AbortController()
             typewriterPromise = animateDialogue(
-              reply,
+              replyText,
               durationSec * 1000,
               setDialogueText,
               animAbortRef.current.signal,
@@ -48,10 +45,10 @@ export function Chat() {
           },
         })
         await typewriterPromise
-        setDialogueText(reply)
+        setDialogueText(replyText)
       } catch {
         console.error('TTS failed')
-        setDialogueText(reply)
+        setDialogueText(replyText)
       }
     } catch {
       addMessage('assistant', 'エラーが発生しました。')

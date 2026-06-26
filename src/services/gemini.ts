@@ -1,8 +1,18 @@
 import axios from 'axios'
+import type { Emotion } from '../types/emotion'
 
-export async function sendChatMessage(message: string): Promise<string> {
+export interface ChatResponse {
+    text: string
+    emotion: Emotion
+}
+
+export async function sendChatMessage(message: string): Promise<ChatResponse> {
     const { data } = await axios.post('/api/chat', {
         message,
     })
-    return data.text
+    
+    return {
+        text: data.text,
+        emotion: data.emotion ?? 'neutral',
+    }
 }

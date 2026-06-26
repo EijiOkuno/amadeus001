@@ -8,13 +8,13 @@ export const EMOTION_TO_EXPRESSION: Record<Emotion, string> = {
     surprised: 'Surprised',
 }
 
-export function detectEmotionFromText(text: string): Emotion {
-    const lowerText = text.toLowerCase()
+const VALID_EMOTIONS: Emotion[] = [
+    'neutral', 'happy', 'angry', 'sad', 'surprised',
+]
 
-    if (/怒|むか|イラ|許せ|ふざけ|嫌い|うるさ/.test(lowerText)) return 'angry'
-    if (/悲|寂|つら|辛|泣|残念|ごめん|すみません/.test(lowerText)) return 'sad'
-    if (/驚|びっくり|えっ|まさか|本当/.test(lowerText)) return 'surprised'
-    if (/嬉|ありがと|楽し|笑|素敵|最高|良い|いいね|happy|smile/.test(lowerText)) return 'happy'
-
+export function parseEmotion(value: unknown): Emotion {
+    if (typeof value === 'string' && VALID_EMOTIONS.includes(value as Emotion)) {
+      return value as Emotion
+    }
     return 'neutral'
 }
