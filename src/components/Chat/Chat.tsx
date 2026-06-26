@@ -3,6 +3,7 @@ import { useChatStore } from '../../stores/chatStore'
 import { sendChatMessage } from '../../services/gemini'
 import { speakText, stopSpeech } from '../../services/elevenlabs'
 import { animateDialogue } from '../../utils/dialogueAnimation'
+import { startLipSync } from '../../hooks/useLipSync'
 import './Chat.css'
 
 export function Chat() {
@@ -30,7 +31,8 @@ export function Chat() {
 
       try {
         await speakText(reply, {
-          onStart: (durationSec) => {
+          onStart: (durationSec, analyser) => {
+            startLipSync(analyser)
             animAbortRef.current = new AbortController()
             typewriterPromise = animateDialogue(
               reply,

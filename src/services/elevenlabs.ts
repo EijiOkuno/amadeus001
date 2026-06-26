@@ -1,3 +1,5 @@
+import { stopLipSync } from '../hooks/useLipSync'
+
 let audioContext: AudioContext | null = null
 let currentSource: AudioBufferSourceNode | null = null
 
@@ -24,6 +26,7 @@ async function getAudioContext(): Promise<AudioContext> {
 
 export function stopSpeech() {
   stopCurrentPlayback()
+  stopLipSync()
 }
 
 export function getSharedAudioContext(): AudioContext | null {
@@ -31,7 +34,7 @@ export function getSharedAudioContext(): AudioContext | null {
 }
 
 export interface SpeakTextOptions {
-  onStart?: (durationSec: number) => void
+  onStart?: (durationSec: number, analyser: AnalyserNode) => void
 }
 
 export async function speakText(
@@ -56,7 +59,11 @@ export async function speakText(
 
   const source = ctx.createBufferSource()
   source.buffer = audioBuffer
-  source.connect(ctx.destination)
+  const analyser = ctx.createAnalyser()
+  analyser.fftSize = 256
+  analyser.smoothingTimeConstant = 0.5
+  source.connect(analyser)
+  analyser.connect(ctx.destination)
   currentSource = source
 
   const startDelaySec = 0.05
@@ -67,13 +74,14 @@ export async function speakText(
       if (currentSource === source) {
         currentSource = null
       }
+      stopLipSync()
       resolve()
     }
 
     source.start(when)
 
     window.setTimeout(() => {
-      options?.onStart?.(audioBuffer.duration)
+      options?.onStart?.(audioBuffer.duration, analyser)
     }, startDelaySec * 1000)
   })
 
