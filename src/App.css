@@ -188,6 +188,14 @@
   min-height: 100vh;
 }
 
+@media (max-width: 768px), (max-width: 1024px) and (orientation: portrait) {
+  .app {
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+}
+
 .chat-input input {
   flex: 1;
 }
