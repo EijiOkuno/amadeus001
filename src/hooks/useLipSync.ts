@@ -13,6 +13,14 @@ import { updateSway } from './useSway'
 import { updateBreath } from './useBreath'
 
 const MOUTH_OPEN_PARAM = 'PARAM_MOUTH_OPEN_Y'
+/** idle / 揺れ / マウス追従を上書きして正面を向かせる */
+const FACE_FORWARD_PARAMS = [
+  'PARAM_ANGLE_X',
+  'PARAM_ANGLE_Y',
+  'PARAM_ANGLE_Z',
+  'PARAM_EYE_BALL_X',
+  'PARAM_EYE_BALL_Y',
+] as const
 const ATTACK = 0.72
 const RELEASE = 0.48
 const MIN_OPEN = 0.12
@@ -53,6 +61,20 @@ function setMouthOpen(openY: number, model = getActiveModel()) {
 
   const coreModel = (model.internalModel as Cubism4InternalModel).coreModel
   coreModel.setParameterValueById(MOUTH_OPEN_PARAM, openY)
+}
+
+/** 顔・目線を正面（こちら）に固定。口パラメータは触らない */
+function lockFaceForward(model: Live2DModel) {
+  if (!model.internalModel) return
+
+  const internal = model.internalModel as Cubism4InternalModel
+  const coreModel = internal.coreModel
+
+  for (const id of FACE_FORWARD_PARAMS) {
+    coreModel.setParameterValueById(id, 0)
+  }
+
+  internal.focusController.focus(0, 0, true)
 }
 
 function measureAudioLevel(): number {
@@ -182,12 +204,14 @@ export function patchModelUpdate(model: Live2DModel) {
     if (lipPhase !== 'off') {
       applyMouthAnimation(model)
     }
+    lockFaceForward(model)
   }
 
   internal.draw = (gl) => {
     if (lipPhase !== 'off') {
       applyMouthAnimation(model)
     }
+    lockFaceForward(model)
     originalDraw(gl)
   }
 
