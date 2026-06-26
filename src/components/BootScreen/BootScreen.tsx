@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BOOT_DURATION_MS, BOOT_LINES } from './bootLines'
 import { BINARY_COLUMNS } from './binaryData'
+import { useMobileViewportLock } from '../../hooks/useMobileViewportLock'
 import './BootScreen.css'
 
 const CANVAS_W = 1920
@@ -22,6 +23,33 @@ function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
+function renderLogLine(line: LogEntry, i: number, mobile = false) {
+  if (line.kind === 'spacer') {
+    return <div key={i} className="boot-screen__log-spacer" aria-hidden="true" />
+  }
+  if (line.kind === 'ross') {
+    if (mobile) {
+      return (
+        <div key={i} className="boot-screen__log-line">
+          {line.label}
+          {line.showOk ? ' [ OK ]' : ''}
+        </div>
+      )
+    }
+    return (
+      <div key={i} className="boot-screen__ross-line">
+        <span className="boot-screen__ross-label">{line.label}</span>
+        {line.showOk && <span className="boot-screen__ross-ok">[ OK ]</span>}
+      </div>
+    )
+  }
+  return (
+    <div key={i} className="boot-screen__log-line">
+      {line.text}
+    </div>
+  )
+}
+
 export function BootScreen({ onStart, onComplete }: Props) {
   const [lines, setLines] = useState<LogEntry[]>([])
   const [started, setStarted] = useState(false)
@@ -34,6 +62,8 @@ export function BootScreen({ onStart, onComplete }: Props) {
   onCompleteRef.current = onComplete
   onStartRef.current = onStart
 
+  useMobileViewportLock(true)
+
   const handleStart = useCallback(() => {
     if (startedRef.current) return
     startedRef.current = true
@@ -42,15 +72,17 @@ export function BootScreen({ onStart, onComplete }: Props) {
   }, [])
 
   useEffect(() => {
-    const updateScale = () => {
+    const updateViewport = () => {
+      const vw = window.innerWidth
+      const vh = window.innerHeight
       setScale({
-        x: window.innerWidth / CANVAS_W,
-        y: window.innerHeight / CANVAS_H,
+        x: vw / CANVAS_W,
+        y: vh / CANVAS_H,
       })
     }
-    updateScale()
-    window.addEventListener('resize', updateScale)
-    return () => window.removeEventListener('resize', updateScale)
+    updateViewport()
+    window.addEventListener('resize', updateViewport)
+    return () => window.removeEventListener('resize', updateViewport)
   }, [])
 
   useEffect(() => {
@@ -171,8 +203,23 @@ export function BootScreen({ onStart, onComplete }: Props) {
 
   return (
     <div className="boot-screen" onClick={handleStart}>
+      {/* スマホ: CSS で表示（赤文字のみ） */}
+      <div className="boot-screen__mobile-panel">
+        {!started && (
+          <div className="boot-screen__prompt boot-screen__prompt--mobile">
+            Tap to start
+          </div>
+        )}
+        {started && (
+          <div className="boot-screen__log boot-screen__log--mobile">
+            {lines.map((line, i) => renderLogLine(line, i, true))}
+          </div>
+        )}
+      </div>
+
+      {/* PC: CSS で表示 */}
       <div
-        className="boot-screen__canvas"
+        className="boot-screen__canvas boot-screen__canvas--desktop"
         style={{
           width: CANVAS_W,
           height: CANVAS_H,
@@ -185,24 +232,7 @@ export function BootScreen({ onStart, onComplete }: Props) {
 
         {started && (
           <div className="boot-screen__log">
-            {lines.map((line, i) => {
-              if (line.kind === 'spacer') {
-                return <div key={i} className="boot-screen__log-spacer" aria-hidden="true" />
-              }
-              if (line.kind === 'ross') {
-                return (
-                  <div key={i} className="boot-screen__ross-line">
-                    <span className="boot-screen__ross-label">{line.label}</span>
-                    {line.showOk && <span className="boot-screen__ross-ok">[ OK ]</span>}
-                  </div>
-                )
-              }
-              return (
-                <div key={i} className="boot-screen__log-line">
-                  {line.text}
-                </div>
-              )
-            })}
+            {lines.map((line, i) => renderLogLine(line, i, false))}
           </div>
         )}
 

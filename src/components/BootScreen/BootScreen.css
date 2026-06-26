@@ -4,15 +4,24 @@
   z-index: 9999;
   width: 100vw;
   height: 100dvh;
+  max-height: 100dvh;
   background: #000;
   overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
 }
 
-.boot-screen__canvas {
+/* スマホ用パネル（デフォルト非表示） */
+.boot-screen__mobile-panel {
+  display: none;
+}
+
+.boot-screen__canvas--desktop {
   position: absolute;
   top: 0;
   left: 0;
   transform-origin: top left;
+  will-change: transform;
   background-color: #000;
   background-image:
     linear-gradient(rgba(26, 26, 26, 0.9) 1px, transparent 1px),
@@ -98,4 +107,68 @@
   color: #5c3a3a;
   cursor: pointer;
   z-index: 1;
+  text-align: center;
+  padding: 0 24px;
+  line-height: 1.4;
+}
+
+/* スマホ: 赤文字ログのみ */
+@media (max-width: 768px), (max-width: 1024px) and (orientation: portrait) {
+  .boot-screen__canvas--desktop {
+    display: none !important;
+  }
+
+  .boot-screen__mobile-panel {
+    display: flex;
+    position: absolute;
+    inset: 0;
+    flex-direction: column;
+    padding: max(16px, env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom));
+    box-sizing: border-box;
+    overflow: hidden;
+    background: #000;
+    overscroll-behavior: none;
+  }
+
+  .boot-screen__prompt--mobile {
+    position: static;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Share Tech Mono', ui-monospace, Consolas, monospace;
+    font-size: clamp(22px, 6.5vw, 30px);
+    line-height: 1.5;
+    color: #ff0000;
+    text-align: center;
+    padding: 0;
+    inset: auto;
+  }
+
+  .boot-screen__log--mobile {
+    position: static;
+    top: auto;
+    left: auto;
+    flex: 1;
+    width: auto;
+    margin: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    font-family: 'Share Tech Mono', ui-monospace, Consolas, monospace;
+    font-size: clamp(17px, 5vw, 22px);
+    line-height: 1.65;
+    color: #ff0000;
+    text-align: left;
+  }
+
+  .boot-screen__log--mobile .boot-screen__log-line {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .boot-screen__log--mobile .boot-screen__log-spacer {
+    height: 1em;
+  }
 }
