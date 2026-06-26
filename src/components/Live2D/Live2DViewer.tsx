@@ -3,6 +3,8 @@ import * as PIXI from 'pixi.js'
 import { Application } from "pixi.js";
 import { Live2DModel  } from "pixi-live2d-display/cubism4";
 import './Live2DViewer.css'
+import { useLive2DStore } from '../../stores/live2dStore'
+import { patchModelUpdate } from '../../hooks/useLipSync'
 
 const MODEL_PATH = '/live2d/epsilon_free/runtime/Epsilon_free.model3.json';
 
@@ -40,6 +42,8 @@ export function Live2DViewer() {
                 model.scale.set(0.38);
     
                 app.stage.addChild(model);
+                useLive2DStore.getState().setModel(model)
+                patchModelUpdate(model)
             } catch (error) {
                 console.error('Live2D init failed:', error)
             }
@@ -48,8 +52,9 @@ export function Live2DViewer() {
         void init();
 
         return () => {
-            destroyed = true;
-            app?.destroy(true, { children: true });
+            destroyed = true
+            useLive2DStore.getState().clearModel()
+            app?.destroy(true, { children: true })
         }
     }, []);
 
