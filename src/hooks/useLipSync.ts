@@ -3,6 +3,7 @@ import type { Live2DModel } from 'pixi-live2d-display/cubism4'
 import type { Cubism4InternalModel } from 'pixi-live2d-display/cubism4'
 import { useLive2DStore } from '../stores/live2dStore'
 import { updateSway } from './useSway'
+import { updateBreath } from './useBreath'
 
 const MOUTH_PARAM = 'PARAM_MOUTH_OPEN_Y'
 const SMOOTHING = 0.35
@@ -47,8 +48,9 @@ export function patchModelUpdate(model: Live2DModel) {
 
   internal.update = (dt, now) => {
     originalUpdate(dt, now)
-    updateMouthFromAudio()
-    updateSway(dt)
+    updateMouthFromAudio()  // 口パク（音声時）
+    updateSway(dt)          // 横揺れ（常時）
+    updateBreath(dt)        // 呼吸（常時）
   }
 
   patchedModel = model
